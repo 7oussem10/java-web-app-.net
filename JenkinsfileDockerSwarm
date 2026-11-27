@@ -1,0 +1,30 @@
+node {
+    def buildNumber = env.BUILD_NUMBER
+    def image = "dockerhandson/dotnet-web-app:${buildNumber}"
+
+    stage('Git Checkout') {
+        git url: 'https://github.com/MithunTechnologiesDevOps/java-web-app-docker.git', branch: 'master'
+    }
+
+    stage('Build Docker Image') {
+        sh "docker build -t ${image} ."
+    }
+
+    stage('Push Docker Image') {
+        withCredentials([string(credentialsId: 'Docker_Hub_Pwd', variable: 'Docker_Hub_Pwd')]) {
+            sh 'echo "$Docker_Hub_Pwd" | docker login -u dockerhandson --password-stdin'
+        }
+        sh "docker push ${image}"
+    }
+
+    stage('Remove Local Image') {
+        sh "docker rmi ${image}"
+    }
+
+    stage('Deploy to Docker Swarm') {
+        sshagent(['Docker_Swarm_Manager_Dev']) {
+            sh 'ssh -o StrictHostKeyChecking=no ubuntu@172.31.47.232 docker service rm dotnetwebapp || true'
+            sh "ssh ubuntu@172.31.47.232 docker service create --name dotnetwebapp -p 8080:8080 --replicas 2 ${image}"
+        }
+    }
+}

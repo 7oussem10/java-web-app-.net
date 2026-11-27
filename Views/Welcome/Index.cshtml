@@ -1,0 +1,57 @@
+@model WelcomeViewModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>.NET + ASP.NET Core</title>
+    <link rel="stylesheet" href="~/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/hello.css" />
+</head>
+<body>
+    <nav class="navbar navbar-inverse navbar-fixed-top">
+        <div class="container">
+            <div class="navbar-header">
+                <a class="navbar-brand" href="/">Project Name</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="jumbotron">
+        <div class="container">
+            <h1>@Model.Title</h1>
+            <p>
+                @if (!string.IsNullOrEmpty(Model.Message))
+                {
+                    @:Hello @Model.Message
+                }
+                else
+                {
+                    @:Welcome Welcome!
+                }
+            </p>
+            <p>
+                <a class="btn btn-primary btn-lg" href="#" role="button">Learn more</a>
+            </p>
+        </div>
+    </main>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <h2>Welcome To Mithun Technologies, Marathahalli, Banglore.</h2>
+                <h3>Contact @ +91-8296242028 ,+91-9980923226</h3>
+            </div>
+        </div>
+
+        <hr />
+        <footer>
+            <p>&copy; Mithun Technologies 2019</p>
+        </footer>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+    <script src="~/js/hello.js"></script>
+    <script src="~/js/bootstrap.min.js"></script>
+</body>
+</html>

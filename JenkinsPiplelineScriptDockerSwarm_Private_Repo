@@ -1,0 +1,29 @@
+node {
+    def buildNumber = env.BUILD_NUMBER
+    def image = "172.31.1.204:8083/dotnet-web-app:${buildNumber}"
+
+    stage('Git Checkout') {
+        git url: 'https://github.com/MithunTechnologiesDevOps/java-web-app-docker.git', branch: 'master'
+    }
+
+    stage('Build Docker Image') {
+        sh "docker build -t ${image} ."
+    }
+
+    stage('Push Docker Image') {
+        withCredentials([string(credentialsId: 'Docker_Repo_Pwd', variable: 'Docker_Repo_Pwd')]) {
+            sh 'echo "$Docker_Repo_Pwd" | docker login -u admin --password-stdin 172.31.1.204:8083'
+        }
+        sh "docker push ${image}"
+    }
+
+    stage('Deploy to Docker Swarm') {
+        sshagent(['Docker_Swarm_Manager_Dev']) {
+            sh 'ssh -o StrictHostKeyChecking=no ubuntu@172.31.10.56 docker service rm dotnetwebapp || true'
+            withCredentials([string(credentialsId: 'Docker_Repo_Pwd', variable: 'Docker_Repo_Pwd')]) {
+                sh 'echo "$Docker_Repo_Pwd" | ssh -o StrictHostKeyChecking=no ubuntu@172.31.10.56 docker login -u admin --password-stdin 172.31.1.204:8083'
+            }
+            sh "ssh ubuntu@172.31.10.56 docker service create --name dotnetwebapp -p 7070:8080 --replicas 2 --with-registry-auth ${image}"
+        }
+    }
+}

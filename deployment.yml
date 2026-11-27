@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dotnetwebapp-ENVIRONMENT-BUILD_NUMBER
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dotnetwebapp
+  template:
+    metadata:
+      labels:
+        app: dotnetwebapp
+        version: "BUILD_NUMBER"
+    spec:
+      containers:
+      - name: dotnetwebapp
+        image: IMAGE
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
